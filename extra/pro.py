@@ -5,6 +5,7 @@
 
 
 def pro(msg):
+    "the necessities of a proof."
     msg.reply(TXT)
 
 
