@@ -18,7 +18,7 @@ CORE = {
     "package": "b3db8b9b28fb2424d6454c9a288835ae",
     "parsers": "e0a22bc9e56c75f3330e89b1b742bdf1",
     "persist": "1c9ffd4e8303b81c02fea0bb30096bdd",
-    "repeats": "f2cb37d7ff045f7d6b8b36fde7faf2ec",
+    "repeats": "ef7553f20b0c6eeda90c9927792e7e21",
     "runtime": "b3efca60f35316ae299be90ef93520a5",
     "threads": "654ba8125c29884cc79c9cec2edaa0a8",
     "utility": "38bd4d6fbd6360dbd58a2827a617f770"
