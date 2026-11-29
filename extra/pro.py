@@ -1,7 +1,10 @@
 # This file is placed in the Punlic Domain.
 
 
-def evi(msg):
+"proof"
+
+
+def pro(msg):
     msg.reply(TXT)
 
 
@@ -15,4 +18,3 @@ TXT = """A comprehensive mathematical audit must establish:
 - The absence of vacuous reasoning.
 - The absence of unproved dependencies and placeholders.
 - The soundness of the formal deductions."""
-
