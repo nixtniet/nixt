@@ -12,7 +12,7 @@ import time
 from argparse import SUPPRESS, ArgumentParser, RawTextHelpFormatter
 
 
-from .defines import Boot, Client, Commands, Main, MD5, Message
+from .defines import Boot, Client, Command, Commands, Main, MD5
 from .defines import Methods, Mods, Workdir
 
 
@@ -57,6 +57,22 @@ class Arguments:
             formatter_class=RawTextHelpFormatter,
             usage="%(prog)s [options] [cmd] [key=val] [key==val] [key-=val] [arguments]"
         )
+
+
+class Cmd:
+
+    "basic commands"
+
+    @staticmethod
+    def cmd(msg):
+        "show commands."
+        check = len(Commands.cmds) > len(Commands.names)
+        msg.reply(",".join(sorted((check and Commands.cmds) or Commands.names)))
+
+    @staticmethod
+    def ver(msg):
+        "show verson."
+        msg.reply(f"{Main.name.upper()} {MD5.coremd5}")
 
 
 class Daemon:
@@ -108,7 +124,7 @@ class Kernel(Boot, Daemon):
     "init/shutdown"
 
     @classmethod
-    def banner(cls, force=False):
+    def banner(cls, force=True):
         "hello."
         if not force and not Main.verbose:
             return
@@ -117,8 +133,13 @@ class Kernel(Boot, Daemon):
         sys.stdout.flush()
 
     @classmethod
-    def boot(cls):
+    def boot(cls, **kwargs):
         "start the kernel."
+        if kwargs:
+            Methods.update(Main, kwargs)
+        if Main.readline:
+            import readline
+            readline.redisplay()
         if Main.admin:
             Mods.dir("minimal", Mods.moddir("minimal"))
         cls.configure()
@@ -132,6 +153,21 @@ class Kernel(Boot, Daemon):
         if Main.scanner:
             Commands.scanner()
         Commands.add(Cmd.cmd)
+
+    @classmethod
+    def command(cls, text):
+        "run text as a command."
+        for txt in Commands.cmd(text):
+            print(txt)
+
+    @classmethod
+    def create(cls, clz, **kwargs):
+        "create a class"
+        obj = clz()
+        if kwargs:
+            Methods.update(obj, kwargs)
+        obj.start()
+        return obj
 
     @classmethod
     def wrap(cls, func, *args, dofinal=None):
@@ -151,56 +187,31 @@ class Kernel(Boot, Daemon):
             dofinal()
 
 
-class Cmd:
+class Console(Client):
 
-    "basic commands"
-
-    @staticmethod
-    def cmd(msg):
-        "show commands."
-        check = len(Commands.cmds) > len(Commands.names)
-        msg.reply(",".join(sorted((check and Commands.cmds) or Commands.names)))
-
-    @staticmethod
-    def ver(msg):
-        "show verson."
-        msg.reply(f"{Main.name.upper()} {MD5.coremd5}")
-
-
-class CLI(Client):
-
-    "Command Line Interface"
+    "prompt"
 
     def __init__(self):
-        Client.__init__(self)
+        super().__init__()
         self.register("command", Commands.command)
+        self.silent = True
 
-    def after(self, msg):
-        "wait for msg to finish."
+    def handle(self, msg):
+        "wait for result."
+        super().handle(msg)
         msg.wait()
+
+    def poll(self):
+        "return msg."
+        msg = Command()
+        msg.text = input("> ")
+        self.put(msg)
+        return msg
 
     def raw(self, text):
         "write to console."
         print(text.encode('utf-8', 'replace').decode("utf-8"))
         sys.stdout.flush()
-
-
-class Console(CLI):
-
-    "prompt"
-
-    def __init__(self):
-        CLI.__init__(self)
-        self.silent = True
-
-    def poll(self):
-        "return msg."
-        msg = Message()
-        msg.orig = repr(self)
-        msg.text = input("> ")
-        msg.kind = "command"
-        self.put(msg)
-        return msg
 
 
 class Scripts:
@@ -210,47 +221,35 @@ class Scripts:
     @staticmethod
     def background():
         "background script."
-        Kernel.boot()
+        Kernel.boot(all=True)
         Kernel.daemon()
         Kernel.privileges()
         Kernel.pid()
-        Main.mods = ",".join(Mods.list())
-        Kernel.init(Main.mods)
+        Kernel.init()
         Kernel.forever()
 
     @staticmethod
     def console():
         "console script."
-        import readline
-        readline.redisplay()
-        Kernel.boot()
-        Kernel.init(Main.mods, Main.wait)
-        csl = Console()
-        csl.start(name="Console")
+        Kernel.boot(readline=True)
+        Kernel.init()
+        Kernel.create(Console)
         Kernel.forever()
 
     @staticmethod
     def control():
         "cli script."
         Kernel.boot()
-        cli = CLI()
-        msg = Message()
-        msg.kind = "command"
-        msg.orig = repr(cli)
-        msg.text = Main.otxt
-        Commands.command(msg)
-        msg.wait()
+        Kernel.command(Main.otxt)
 
     @staticmethod
     def service():
         "service script."
-        Kernel.boot()
+        Kernel.boot(all=True)
         Kernel.privileges()
         Kernel.pid()
-        if not Main.verbose:
-            Kernel.banner(True)
-        Main.mods = ",".join(Mods.list())
-        Kernel.init(Main.mods)
+        Kernel.banner()
+        Kernel.init()
         Kernel.forever()
 
 

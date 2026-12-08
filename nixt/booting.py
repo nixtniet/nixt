@@ -10,7 +10,9 @@ import _thread
 
 
 from .brokers import Broker
+from .configs import Main
 from .display import Client
+from .objects import Methods
 from .package import Mods
 from .persist import Workdir
 from .threads import Threads
@@ -24,9 +26,9 @@ class Boot:
 
     "at startup"
 
-    core = {}
     running = Event()
     stopped = Event()
+    core = {}
 
     @classmethod
     def configure(cls):
@@ -48,21 +50,23 @@ class Boot:
         cls.stopped.set()
 
     @classmethod
-    def init(cls, names, wait=False):
+    def init(cls, **kwargs):
         "call init of modules that have an init function."
+        if kwargs:
+            Methods.update(Main, **kwargs)
         thrs = []
-        for name in Utils.spl(names):
+        for name in Utils.spl(Main.mods):
             mod = Mods.get(name)
             if not mod or "init" not in dir(mod):
                 continue
             thrs.append(Threads.start(mod.init, name=f"init {name}"))
-        if thrs and wait:
+        if Main.wait:
             for thr in thrs:
                 thr.join()
-        return True
+        return thrs
 
     @classmethod
-    def shutdown(cls, wait=True):
+    def shutdown(cls):
         "call stop on clients."
         logger.info("shutdown")
         for client in Broker.objs("wait"):
@@ -79,7 +83,7 @@ class Boot:
             except (KeyboardInterrupt, EOFError):
                 pass
         time.sleep(0.01)
-        if wait:
+        if Main.wait:
             while True:
                 if len(threading.enumerate()) <= 1:
                     break

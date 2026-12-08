@@ -11,7 +11,7 @@ from .configs import Cfg, Config, Main
 from .display import Buffer, Client, Display, Output
 from .encoder import JSON, JSONL
 from .handler import Callbacks, Handler, Pool, Runner
-from .message import Message
+from .message import Command, Message
 from .objects import Data, Dicts, Methods, Object
 from .package import Mods
 from .parsers import Parser
@@ -31,6 +31,7 @@ __all__ = (
     'Callbacks',
     'Cfg',
     'Client',
+    'Command',
     'Commands',
     'Config',
     'Data',

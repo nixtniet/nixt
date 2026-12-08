@@ -55,6 +55,15 @@ class Config(Cfg):
     save = False
 
 
+class Error(Data):
+
+    "error and it's type"
+
+    def __init__(self):
+        super().__init__()
+        self.type = ""
+
+
 class Feed(Data):
 
     "feed data"
@@ -105,6 +114,14 @@ class Run:
     state = State()
     statefn = ""
     index = 0
+
+    nameskip = (
+        'blog',
+        'feeds',
+        'planet',
+        'rss',
+        'www'
+    )
 
     @classmethod
     def callback(cls):
@@ -178,6 +195,15 @@ class Run:
         logger.setLevel("DEBUG")
 
     @classmethod
+    def feedname(cls, uri):
+        "determine the feed name." 
+        netloc = str(uri.netloc)
+        for name in cls.nameskip:
+            if netloc.startswith(name):
+                return netloc.split(".", maxsplit=2)[1]
+        return netloc.split(".", maxsplit=1)[0]
+
+    @classmethod
     def got(cls, text, feed):
         "verify whether text has already been seen."
         md5 = MD5.source(text)[:7]
@@ -202,6 +228,7 @@ class Run:
             return 0
         for fnm, fed in Locater.find("rss"):
             if fed.get("skip", False):
+                Locater.remove(fnm)
                 continue
             Pool.put((fnm, fed, silent))
             nrs += 1
@@ -212,7 +239,7 @@ class Run:
         "initialise module."
         if Config.save:
             cls.path = j(Workdir.logdir("rss"), 'rss.log')
-            Utils.cdir(cls.path)
+            Disk.cdir(cls.path)
             pathlib.Path(cls.path).touch()
             with open(cls.path, "a+", encoding="utf-8") as file:
                 cls.file = file
@@ -269,6 +296,7 @@ class Fetching(Runner):
         reason = str(err.reason)
         return any(txt in reason for txt in self.skiptxt)
 
+
     def fetch(self, fnm, feed):
         "fetch a feed."
         url = feed.get("rss", None)
@@ -281,7 +309,7 @@ class Fetching(Runner):
             errr = ex
         except (SSLError, HTTPError, URLError) as ex:
             errr = ex
-        error = Data()
+        error = Error()
         Methods.update(error, vars(errr))
         error.type = str(type(errr))
         if error.code == 304:
@@ -301,7 +329,7 @@ class Fetching(Runner):
             return []
         return RSS.parse(data,
                          (feed.get("rss", "").endswith("atom") and "entry") or "item",
-                         feed.get("display_list", "")
+                         feed.get("display_list", "title,link")
                         ) or []
 
     def run(self, *args, **kwargs): # pylint: disable=unused-argument
@@ -311,10 +339,10 @@ class Fetching(Runner):
         has = False
         gotcha = 0
         for dct in self.getfeed(fnm, feed):
+            if not dct:
+                continue
             dct.update(feed)
             counter += 1
-            if dct is None:
-                continue
             if Dicts.isempty(dct):
                 continue
             if Config.save:
@@ -588,7 +616,7 @@ def imp(msg):
             feed["rss"] = feed["xmlUrl"]
             del feed["xmlUrl"]
             uri = urllib.parse.urlparse(url)
-            feed["name"] = str(max(uri.netloc.split("."), key=len))
+            feed["name"] = Run.feedname(uri)
             feed["insertid"] = insertid
             Disk.write(feed, Disk.ident(Rss))
             nrs += 1

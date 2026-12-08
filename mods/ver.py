@@ -4,8 +4,7 @@
 "show version"
 
 
-from nixt.defines import MD5
-from nixt.defines import Main
+from nixt.defines import MD5, Main
 
 
 def ver(msg):

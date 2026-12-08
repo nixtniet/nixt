@@ -44,7 +44,7 @@ class Config(Cfg):
 
     name = Main.name or Methods.pkgname(Mods)
     channel = Main.channel or f"#{name}"
-    commands = True
+    commands = False
     control = "!"
     ignore = ["PING", "PONG", "PRIVMSG"]
     nick = name

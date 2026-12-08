@@ -8,7 +8,7 @@ import inspect
 
 
 from .brokers import Fleet
-from .message import Message
+from .message import Command
 from .objects import Methods
 from .package import Mods
 
@@ -30,9 +30,8 @@ class Commands:
     @classmethod
     def cmd(cls, txt):
         "parse single line to command and run it."
-        msg = Message()
+        msg = Command()
         msg.text = txt
-        msg.kind = "command"
         cls.command(msg)
         return msg.result
 
