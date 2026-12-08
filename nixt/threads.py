@@ -83,6 +83,10 @@ class Task(Thread):
         try:
             self.result = func(*args)
         except Exception as ex:
+            try:
+                args[0].ready()
+            except (IndexError, AttributeError):
+                pass
             Errors.throw(ex)
 
 

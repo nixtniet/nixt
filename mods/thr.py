@@ -9,7 +9,6 @@ import time
 
 
 from nixt.defines import Time
-from nixt.utility import Thread
 
 
 def thr(msg):

@@ -37,7 +37,7 @@ class Boot:
         Workdir.configure()
         Mods.configure()
         MD5.core()
-        Errors.bork = True
+        Errors.bork = Main.bork
 
     @classmethod
     def forever(cls):
