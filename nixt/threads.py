@@ -20,6 +20,9 @@ class Errors:
 
     "error management"
 
+    block = Event()
+    bork = False
+
     @classmethod
     def format(cls, exc):
         "format an exception."
@@ -28,15 +31,18 @@ class Errors:
     @classmethod
     def throw(cls, exc):
         "log the exception and interrupt main loop."
-        logger.exception(exc)
-        _thread.interrupt_main()
+        if cls.bork:
+            cls.block.set()
+            logger.exception(exc)
+            _thread.interrupt_main()
+        else:
+            raise exc from exc
 
 
 class Task(Thread):
 
     "unit of work"
 
-    block = Event()
     lock = RLock()
 
     def __init__(self, func, *args, **kwargs):
@@ -67,18 +73,16 @@ class Task(Thread):
             super().join(timeout or None)
             return self.result
         except Exception as ex:
-            self.block.set()
             Errors.throw(ex)
 
     def run(self):
         "run function."
         func, args = self.queue.get()
-        if self.block.is_set():
+        if Errors.block.is_set():
             return
         try:
             self.result = func(*args)
         except Exception as ex:
-            self.block.set()
             Errors.throw(ex)
 
 

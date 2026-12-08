@@ -15,7 +15,7 @@ from .display import Client
 from .objects import Methods
 from .package import Mods
 from .persist import Workdir
-from .threads import Threads
+from .threads import Errors, Threads
 from .utility import MD5, Event, Log, Logging, Utils
 
 
@@ -37,6 +37,7 @@ class Boot:
         Workdir.configure()
         Mods.configure()
         MD5.core()
+        Errors.bork = True
 
     @classmethod
     def forever(cls):

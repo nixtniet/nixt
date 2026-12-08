@@ -8,7 +8,7 @@
 import unittest
 
 
-from nixt.defines import Boot, Threads
+from nixt.defines import Boot, Main, Threads
 
 
 class TestRuntime(unittest.TestCase):
@@ -40,12 +40,13 @@ class TestRuntime(unittest.TestCase):
 
     def test_init(self):
         "test initialising modules."
-        self.assertEqual(self.boot.init(""), True)
+        self.assertEqual(self.boot.init(), [])
 
     def test_shutdown(self):
         "test shutdown/"
-        task = Threads.start(self.boot.shutdown, False)
-        task.join()
+        Main.wait = False
+        task = Threads.start(self.boot.shutdown, True)
+        task.join(1.0)
         self.assertTrue(self.boot.stopped.is_set())
 
     def test_wrapped(self):

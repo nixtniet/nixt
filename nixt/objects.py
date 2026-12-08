@@ -67,7 +67,7 @@ class Dicts:
             cls.typed(dct, key, val)
 
     @classmethod
-    def fmt(cls, dct, args=None, skip= None, plain=False, empty=False):
+    def fmt(cls, dct, args=None, skip=None, plain=False, empty=False):
         "format object info printable string."
         if args is None:
             args = list(dct.keys())
@@ -84,7 +84,7 @@ class Dicts:
             value = dct.get(key, None)
             if value is None:
                 continue
-            if not empty and value == "":
+            if not empty and not value:
                 continue
             if plain:
                 txt += f"{value} "
@@ -195,6 +195,11 @@ class Methods:
     def clz(cls, obj):
         "return class name of an object."
         return cls.fqn(obj).split(".")[-1]
+
+    @classmethod
+    def fmt(cls, obj, **kwargs):
+        "return formatted string in key=value pairs."
+        return Dicts.fmt(vars(obj), **kwargs)
 
     @classmethod
     def fqn(cls, obj):

@@ -15,9 +15,7 @@ from nixt.utility import Thread
 def thr(msg):
     "list of running tasks."
     result = []
-    for thread in sorted(threading.enumerate(), key=lambda x: x.name):
-        if isinstance(thread, Thread):
-            continue
+    for thread in sorted(threading.enumerate()[1:], key=lambda x: x.name):
         if str(thread).startswith("<_"):
             continue
         if getattr(thread, "sleep", None):

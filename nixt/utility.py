@@ -40,7 +40,7 @@ class Format(Formatter):
     "logging format"
 
     disable = False
-    size = 3
+    size = 4
 
     def format(self, record):
         "logging formatter."

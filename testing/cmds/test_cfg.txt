@@ -16,4 +16,4 @@
 
 
 >>> cmd("cfg rss")
-['polltime=300 save=False']
+['polltime=300']
