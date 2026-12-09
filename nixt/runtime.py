@@ -13,7 +13,7 @@ from argparse import SUPPRESS, ArgumentParser, RawTextHelpFormatter
 
 
 from .defines import Boot, Client, Command, Commands, Main, MD5
-from .defines import Methods, Mods, Time, Workdir
+from .defines import Methods, Mods, Workdir
 
 
 class Arguments:

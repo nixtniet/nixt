@@ -25,7 +25,7 @@ def thr(msg):
             uptime = time.time() - Time.starttime
         result.append((uptime, thread.name))
     res = []
-    for uptime, txt in sorted(result, key=lambda x: x[0]):
+    for uptime, txt in sorted(result, key=lambda x: x[1]):
         lap = Time.elapsed(uptime)
         res.append(f"{txt}/{lap}")
     if res:

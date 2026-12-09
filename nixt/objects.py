@@ -185,8 +185,8 @@ class Dicts:
             if key.startswith("_"):
                 continue
             if isinstance(value, bool) and value:
-                result += "%s " % key.upper()
-        return result
+                result += " "+ key.upper()
+        return result.strip()
 
 
 class Methods:

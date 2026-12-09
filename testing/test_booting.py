@@ -45,7 +45,7 @@ class TestRuntime(unittest.TestCase):
     def test_shutdown(self):
         "test shutdown/"
         Main.wait = False
-        task = Threads.start(self.boot.shutdown, True)
+        task = Threads.start(self.boot.shutdown)
         task.join(1.0)
         self.assertTrue(self.boot.stopped.is_set())
 

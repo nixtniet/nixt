@@ -12,7 +12,6 @@ import _thread
 from .brokers import Broker
 from .configs import Main
 from .display import Client
-from .objects import Methods
 from .package import Mods
 from .persist import Workdir
 from .threads import Errors, Threads
