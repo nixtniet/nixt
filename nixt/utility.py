@@ -192,6 +192,7 @@ class Time:
     @classmethod
     def date(cls, daystr):
         "date from string."
+        print(daystr)
         daystr = daystr.encode('utf-8', 'replace').decode("utf-8")
         for fmat in cls.times:
             try:

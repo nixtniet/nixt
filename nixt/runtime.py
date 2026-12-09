@@ -13,7 +13,7 @@ from argparse import SUPPRESS, ArgumentParser, RawTextHelpFormatter
 
 
 from .defines import Boot, Client, Command, Commands, Main, MD5
-from .defines import Methods, Mods, Workdir
+from .defines import Methods, Mods, Time, Workdir
 
 
 class Arguments:
@@ -129,8 +129,8 @@ class Kernel(Boot, Daemon):
         "hello."
         if not force and not Main.verbose:
             return
-        tmr = time.ctime(time.time()).replace("  ", " ")
-        print(f"{Main.name.upper()} {tmr} {Main.level.upper() or 'INFO'} ({MD5.coremd5})")
+        tmr = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
+        print(f"{Main.name.upper()} {MD5.coremd5} {tmr} {Main.level.upper() or 'INFO'} {Methods.uppers(Main)}")
         sys.stdout.flush()
 
     @classmethod
