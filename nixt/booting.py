@@ -51,10 +51,8 @@ class Boot:
         cls.stopped.set()
 
     @classmethod
-    def init(cls, **kwargs):
+    def init(cls):
         "call init of modules that have an init function."
-        if kwargs:
-            Methods.update(Main, **kwargs)
         thrs = []
         for name in Utils.spl(Main.mods):
             mod = Mods.get(name)

@@ -5,7 +5,7 @@
 
 
 CORE = {
-    "booting": "db2db50e65b4e95921c7099ea8c3f091",
+    "booting": "ac067e3ddcde133c99d34a8021d54e97",
     "brokers": "ef820d77aaf883160c4da671312488c6",
     "command": "15db832bb198b5e780ab36ab313f2a21",
     "configs": "cd319642c4cc5771a3645c75c3240181",
