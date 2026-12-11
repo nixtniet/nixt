@@ -5,7 +5,8 @@
 "plugins"
 
 
->>> from nixt.command import cmd
+>>> from nixt.defines import Commands
+>>> cmd = Commands.cmd
 
 
 >>> cmd('dis')

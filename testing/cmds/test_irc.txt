@@ -5,8 +5,8 @@
 "plugins"
 
 
->>> from nixt.defines import Boot
->>> from nixt.command import cmd
+>>> from nixt.defines import Boot, Commands
+>>> cmd = Commands.cmd
 >>> Boot.configure()
 
 

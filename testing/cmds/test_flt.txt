@@ -5,8 +5,8 @@
 "plugins"
 
 
->>> from nixt.defines import Client
->>> from nixt.command import cmd
+>>> from nixt.defines import Client, Commands
+>>> cmd = Commands.cmd
 
 
 >>> cmd("flt")

@@ -5,7 +5,8 @@
 "plugins"
 
 
->>> from nixt.command import cmd
+>>> from nixt.command import Commands
+>>> cmd = Commands.cmd
 
 
 >>> cmd("pth")
