@@ -22,9 +22,6 @@ from logging          import basicConfig, Formatter, StreamHandler
 from logging          import getLogger as Log
 
 
-logger = Log(__name__)
-
-
 a = os.path.abspath
 d = os.path.dirname
 e = os.path.exists
@@ -33,6 +30,9 @@ i = os.path.isdir
 j = os.path.join
 n = os.path.normpath
 x = os.path.expanduser
+
+
+logger = Log(__name__)
 
 
 class Format(Formatter):
