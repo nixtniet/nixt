@@ -12,6 +12,7 @@ import _thread
 from .brokers import Broker
 from .configs import Main
 from .display import Client
+from .objects import Methods
 from .package import Mods
 from .persist import Workdir
 from .threads import Errors, Threads
@@ -37,6 +38,15 @@ class Boot:
         Mods.configure()
         MD5.core()
         Errors.bork = Main.bork
+
+    @classmethod
+    def create(cls, clz, **kwargs):
+        "instanciate a class and call start on it."
+        obj = clz()
+        if kwargs:
+            Methods.update(obj, kwargs)
+        obj.start()
+        return obj
 
     @classmethod
     def forever(cls):

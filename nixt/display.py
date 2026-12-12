@@ -15,7 +15,7 @@ from .utility import Event, Queue, RLock
 
 class Display:
 
-    "unit of display"
+    "display unit"
 
     block = Event()
     last = ""

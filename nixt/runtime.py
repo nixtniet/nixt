@@ -162,15 +162,6 @@ class Kernel(Boot, Daemon):
             print(txt)
 
     @classmethod
-    def create(cls, clz, **kwargs):
-        "create a class"
-        obj = clz()
-        if kwargs:
-            Methods.update(obj, kwargs)
-        obj.start()
-        return obj
-
-    @classmethod
     def wrap(cls, func, *args, dofinal=None):
         "restore console."
         import termios
