@@ -9,14 +9,14 @@ import time
 import _thread
 
 
-from .brokers import Broker
+from .library.defines import Broker, Client, Errors, MD5, Methods, Log
+from .library.defines import Logging, Threads, Utils
+from .library.utility import Event
+
+
 from .configs import Main
-from .display import Client
-from .objects import Methods
 from .package import Mods
 from .persist import Workdir
-from .threads import Errors, Threads
-from .utility import MD5, Event, Log, Logging, Utils
 
 
 logger = Log(__name__)

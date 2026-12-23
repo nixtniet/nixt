@@ -7,10 +7,11 @@
 import os
 
 
+from .library.defines import MD5, Methods, Log, Utils, Paths
+
+
 from .configs import Main
-from .objects import Methods
 from .persist import Workdir
-from .utility import MD5, Log, Utils, e, j, n
 
 
 logger = Log(__name__)
@@ -32,7 +33,7 @@ class Mods:
         cls.dir(f"{Main.name}.modules", cls.moddir())
         if Main.path:
             for pth in Utils.spl(Main.path):
-                pth = n(pth)
+                pth = Paths.n(pth)
                 pkgname = pth.rsplit(os.sep, maxsplit=1)[-1]
                 cls.dir(pkgname, pth)
 
@@ -49,8 +50,8 @@ class Mods:
             mod = cls.mods.get(modname, None)
             if mod:
                 return mod
-            fnm = j(path, name + ".py")
-            if not e(fnm):
+            fnm = Paths.j(path, name + ".py")
+            if not Paths.e(fnm):
                 continue
             if not force and cls.md5s:
                 md5 = MD5.md5(fnm)
@@ -91,7 +92,7 @@ class Mods:
         for name, path in cls.dirs.items():
             if name in skip:
                 continue
-            if not e(path):
+            if not Paths.e(path):
                 continue
             mods.extend(Utils.listdir(path))
         return sorted(set(mods))
@@ -99,7 +100,7 @@ class Mods:
     @classmethod
     def moddir(cls, name="modules"):
         "return package modules path."
-        return j(Methods.where(Mods), name)
+        return Paths.j(Methods.where(Mods), name)
 
     @classmethod
     def table(cls):

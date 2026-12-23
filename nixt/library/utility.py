@@ -22,14 +22,17 @@ from logging          import basicConfig, Formatter, StreamHandler
 from logging          import getLogger as Log
 
 
-a = os.path.abspath
-d = os.path.dirname
-e = os.path.exists
-f = os.path.isfile
-i = os.path.isdir
-j = os.path.join
-n = os.path.normpath
-x = os.path.expanduser
+
+class Paths:
+
+    a = os.path.abspath
+    d = os.path.dirname
+    e = os.path.exists
+    f = os.path.isfile
+    i = os.path.isdir
+    j = os.path.join
+    n = os.path.normpath
+    x = os.path.expanduser
 
 
 logger = Log(__name__)
@@ -59,12 +62,11 @@ class Logging:
     formats = "%(message)s"
 
     @classmethod
-    def configure(cls):
+    def configure(cls, name=None, level=None):
         "configure logging."
-        from .configs import Main
-        Main.level = Main.level or "warning"
-        cls.size(len(Main.name))
-        cls.level(Main.level)
+        level = level or "warning"
+        cls.size(len(name or "nixt"))
+        cls.level(level)
 
     @classmethod
     def enable(cls, path, log):
@@ -338,18 +340,11 @@ def __dir__():
         'Log',
         'Logging',
         'Path',
+        'Paths',
         'Queue',
         'RLock',
         'Thread',
         'Time',
         'Utils',
-        'a',
-        'd',
         'datetime',
-        'e',
-        'f',
-        'i',
-        'j',
-        'n',
-        'x'
     )

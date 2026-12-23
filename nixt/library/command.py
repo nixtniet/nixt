@@ -1,10 +1,70 @@
 # This file is placed in the Public Domain.
 
 
-"parse text for command and arguments"
+"program your own commands"
 
 
+import inspect
+
+
+from .brokers import Fleet
+from .handler import Command
 from .objects import Methods
+
+
+class Commands:
+
+    "command dispatch"
+
+    cmds = {}
+    names = {}
+
+    @classmethod
+    def add(cls, *funcs):
+        "register a command."
+        for func in funcs:
+            name = Methods.funcname(func)
+            cls.cmds[name] = func
+
+    @classmethod
+    def cmd(cls, txt):
+        "parse single line to command and run it."
+        msg = Command()
+        msg.text = txt
+        cls.command(msg)
+        return msg.result
+
+    @classmethod
+    def command(cls, msg):
+        "command callback."
+        if not msg.parse():
+            msg.ready()
+            return
+        func = cls.cmds.get(msg.cmd, False)
+        if func:
+            func(msg)
+            Fleet.display(msg)
+        msg.ready()
+
+    @classmethod
+    def scan(cls, mod, skip=False):
+        "scan module for commands."
+        result = []
+        for nme, func in inspect.getmembers(mod, inspect.isfunction):
+            if "cb_" in nme:
+                continue
+            if 'msg' in inspect.signature(func).parameters:
+                if not skip:
+                    cls.add(func)
+                result.append(func)
+        return result
+
+    @classmethod
+    def scanner(cls, pkg):
+        "scan all modules."
+        for name in dir(pkg):
+            mod = getattr(pkg, name)
+            cls.scan(mod)
 
 
 class Parser:
@@ -82,5 +142,6 @@ class Parser:
 
 def __dir__():
     return (
-        'Parser',
+        'Commands',
+        'Parser'
     )

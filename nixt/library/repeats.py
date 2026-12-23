@@ -9,7 +9,7 @@ import time
 
 
 from .threads import Threads
-from .utility import Event, e
+from .utility import Event, Paths
 
 
 class Repeater:
@@ -76,7 +76,7 @@ class Watcher:
     @classmethod
     def add(cls, path, callback):
         "add callback."
-        if not e(path):
+        if not Paths.e(path):
             return
         cls.cbs[path] = callback
 
@@ -86,7 +86,7 @@ class Watcher:
         if times is None:
             times= {}
         for path in cls.cbs:
-            if not e(path):
+            if not Paths.e(path):
                 continue
             cls.times[path] = times.get(path, os.stat(path).st_mtime)
 
@@ -95,7 +95,7 @@ class Watcher:
         "loop select."
         while cls.running.is_set():
             for path, callback in cls.cbs.items():
-                if not e(path):
+                if not Paths.e(path):
                     continue
                 mtime = os.stat(path).st_mtime
                 if mtime > cls.times[path]:

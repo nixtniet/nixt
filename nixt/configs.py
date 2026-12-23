@@ -4,7 +4,7 @@
 "one config to rule them all"
 
 
-from .objects import Methods
+from .library.objects import Methods
 
 
 class Config(type):

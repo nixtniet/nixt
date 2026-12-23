@@ -5,10 +5,8 @@
 
 
 import inspect
+import os
 import types
-
-
-from .utility import d
 
 
 class Object:
@@ -288,7 +286,7 @@ class Methods:
     @classmethod
     def where(cls, obj):
         "path where object is defined."
-        return d(inspect.getfile(obj))
+        return os.path.dirname(inspect.getfile(obj))
 
 
 def __dir__():
