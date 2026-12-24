@@ -10,8 +10,7 @@ import time
 from mailbox import Maildir, mbox
 
 
-from nixt.defines import Data, Dicts, Disk, Locater, Parser, Time
-from nixt.utility import e, f, i, x
+from nixt.defines import Data, Dicts, Disk, Locater, Parser, Paths, Time
 
 
 class Email(Data):
@@ -62,8 +61,8 @@ def mbx(msg):
     if not msg.args:
         msg.iface("<path>")
         return
-    fnm = x(msg.args[0])
-    if not e(fnm):
+    fnm = Paths.x(msg.args[0])
+    if not Paths.e(fnm):
         msg.iface("<path>")
         return
     msg.reply(f"reading from {fnm}")

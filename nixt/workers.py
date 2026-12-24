@@ -7,6 +7,7 @@
 import os
 
 
+from .configs import Main
 from .handler import Handler
 from .objects import Methods
 from .utility import RLock
@@ -43,7 +44,7 @@ class Workers:
     "multiple workers"
 
     lock = RLock()
-    max = os.cpu_count() or 1
+    max = Main.nrcpu or os.cpu_count() or 1
     nrcpu = 1
     nrlast = 0
     workers = []
@@ -91,7 +92,6 @@ class Workers:
     @classmethod
     def init(cls, nrs, clz):
         "initialze a number of workers."
-        cls.nrcpu = nrs
         for _x in range(nrs):
             worker = clz()
             worker.start(name=f"{Methods.clsname(worker)}{cls.nrlast}")

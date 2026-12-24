@@ -32,6 +32,7 @@ class Arguments:
         parser = theparser.add_argument_group()
         parser.add_argument("-a", "--all", action="store_true", help="load all modules.")
         parser.add_argument("-l", "--level", default="info", help='set loglevel.', metavar="level")
+        parser.add_argument("-n", "--nrcpu", default=1, help='number of cores to use.')
         parser.add_argument("-v", "--verbose", action='store_true', help='enable verbose.')
         parser.add_argument("-w", "--wait", action='store_true', help='wait for services to start.')
         optionparser = theparser.add_argument_group()
@@ -41,7 +42,7 @@ class Arguments:
         optparser.add_argument("--admin", action="store_true", help="enable admin mode.")
         optparser.add_argument("--channel", default="", help=SUPPRESS)
         optparser.add_argument("--nochdir", action="store_true", help=SUPPRESS)
-        optparser.add_argument("--scanner", action="store_true", help="do full modules scan on boot.")
+        optparser.add_argument("--scanner", action="store_true", help=SUPPRESS)
         optparser.add_argument("--wdr", default="", help="set modules directory.")
         args, arguments = theparser.parse_known_args()
         Methods.update(Main, vars(args))
@@ -129,7 +130,7 @@ class Kernel(Boot, Daemon):
         if not force and not Main.verbose:
             return
         tmr = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
-        print(f"{Main.name.upper()} {MD5.coremd5} {tmr} #{os.cpu_count()} {Main.level.upper() or 'INFO'} {Methods.uppers(Main)}")
+        print(f"{Main.name.upper()} {MD5.coremd5} {tmr} #{Main.nrcpu} {Main.level.upper() or 'INFO'} {Methods.uppers(Main)}")
         sys.stdout.flush()
 
     @classmethod
