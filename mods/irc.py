@@ -16,8 +16,9 @@ from queue     import Queue
 from threading import Event, RLock
 
 
-from nixt.defines import Broker, Buffer, Cfg, Commands, Dicts, Disk, Log
-from nixt.defines import Main, Message, Methods, Mods, Object, Threads
+from nixt.defines import Broker, Buffered, Cfg, Commands, Dicts, Disk, Log
+from nixt.defines import Main, Message, Methods, Mods, Object, Paths
+from nixt.defines import Threads, Workdir
 
 
 logger = Log(__name__)
@@ -129,12 +130,12 @@ class TextWrap(textwrap.TextWrapper):
 wrapper = TextWrap()
 
 
-class IRC(Buffer):
+class IRC(Buffered):
 
     "IYC client"
 
     def __init__(self):
-        Buffer.__init__(self)
+        Buffered.__init__(self)
         self.buffer = []
         self.cfg = Config()
         self.channels = []
@@ -507,14 +508,16 @@ class IRC(Buffer):
 
     def start(self, **kwargs):
         "start client."
-        cfg = Disk.read("irc", "config") or {}
-        Methods.update(self.cfg, cfg)
+        pth = Workdir.cfgdir("irc")
+        if Paths.e(pth):
+            cfg = Disk.read(pth) or {}
+            Methods.update(self.cfg, cfg)
         if self.cfg.channel not in self.channels:
             self.channels.append(self.cfg.channel)
         self.msgs.connected.clear()
         self.msgs.joined.clear()
         self.msgs.ready.clear()
-        Buffer.start(self)
+        Buffered.start(self)
         if not self.state.keeprunning:
             Threads.start(self.keep, **kwargs)
         Threads.start(self.doconnect, **kwargs)
@@ -522,7 +525,7 @@ class IRC(Buffer):
     def stop(self):
         "stop client."
         self.state.stopkeep = True
-        Buffer.stop(self)
+        Buffered.stop(self)
 
     def wait(self):
         "wait for client to join."
@@ -541,7 +544,7 @@ def cb_auth(msg):
 def cb_cap(msg):
     "capabilities callback."
     bot = Broker.get(msg.orig)
-    if (bot.cfg.word or bot.cfg.word and "ACK" in msg.arguments):
+    if "ACK" in msg.arguments:
         bot.direct("AUTHENTICATE PLAIN")
     else:
         bot.direct("CAP REQ :sasl")

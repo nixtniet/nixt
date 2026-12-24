@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # This file is placed in the Public Domain.
-# pylint: disable=C0103
+# pylint: disable=C0103,C0413,E0401
 
 
 "stress test"
@@ -16,12 +16,11 @@ import time
 sys.path.insert(0, os.getcwd())
 
 
-from nixt.defines import Boot, Client, Commands, Dicts, Main, Message, Parser
-from nixt.defines import Mods, Pool, Threads, Time, Workdir
-from nixt.utility import e
+from nixt.defines import Boot, Client, Commands, Dicts, Main
+from nixt.defines import Message, Parser, Mods, Paths
+from nixt.defines import Threads, Time, Workdir, Workers
 
 
-Main.wait = True
 Workdir.wdr = ".test"
 
 
@@ -55,13 +54,13 @@ class Kernel(Boot):
         Mods.dir("mods", "mods")
         Mods.dir("extra", "extra")
         Commands.table()
-        if e(Workdir.wdr):
+        if Paths.e(Workdir.wdr):
             shutil.rmtree(Workdir.wdr)
         if Main.threaded:
-            Pool.nrcpu = os.cpu_count()
+            Workers.nrcpu = os.cpu_count() or 1
         else:
-            Pool.nrcpu = 1
-        Pool.init(Pool.nrcpu, CLI)
+            Workers.nrcpu = 1
+        Workers.init(Workers.nrcpu, CLI)
 
     @classmethod
     def collect(cls):
@@ -79,7 +78,7 @@ class Kernel(Boot):
         lap = Time.elapsed(endtime-Kernel.starttime)
         percall = (endtime-Kernel.starttime)/total
         print(f"{Dicts.fmt(vars(Main), skip='otxt,txt')}")
-        print(f"nrcpu: {Pool.nrcpu} events: {total}")
+        print(f"nrcpu: {Workers.nrcpu} events: {total}")
         print(f"total: {lap} nrs: {Kernel.nrevents} call: {percall}")
         print(threading.enumerate())
 
@@ -112,7 +111,7 @@ class Kernel(Boot):
                 evt = Message()
                 evt.kind = "command"
                 evt.text = f"{cmd} {ex}"
-                Pool.put(evt)
+                Workers.put(CLI, evt)
                 cls.messages.append(evt)
 
     @classmethod

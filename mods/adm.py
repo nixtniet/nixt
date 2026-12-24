@@ -7,8 +7,8 @@
 import inspect
 
 
-from nixt.defines import MD5, Commands, JSON, Main, Mods, Methods, Utils
-from nixt.utility import d
+from nixt.defines import MD5, Commands, JSON, Main, Mods, Methods, Paths
+from nixt.defines import Utils
 
 
 def srv(msg):
@@ -39,7 +39,7 @@ def tbl(msg):
             md5s[name] = MD5.md5(module.__file__)
             for cmd in Commands.scan(module):
                 Commands.names[Methods.getname(cmd)] = cmd.__module__.split(".")[-1]
-    corepath = d(str(inspect.getsourcefile(Mods)))
+    corepath = Paths.d(str(inspect.getsourcefile(Mods)))
     MD5.createmd5(corepath, core)
     msg.reply("# This file is placed in the Public Domain.")
     msg.reply("\n")

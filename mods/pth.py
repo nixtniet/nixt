@@ -4,16 +4,13 @@
 "show path to website"
 
 
-
-
-from nixt.defines import Mods
-from nixt.utility import a, e, j
+from nixt.defines import Mods, Paths
 
 
 def pth(msg):
     "create and show path to website."
-    path = j(a(Mods.moddir("numbers")), "index.html")
-    if e(path):
+    path = Paths.j(Paths.a(Mods.moddir("neurons")), "index.html")
+    if Paths.e(path):
         msg.reply(f"file://{path}")
     else:
         msg.reply("no index.html")

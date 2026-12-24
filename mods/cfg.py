@@ -5,6 +5,7 @@
 
 
 from nixt.defines import Dicts, Disk, Main, Methods, Mods, Parser
+from nixt.defines import Paths, Workdir
 
 
 def cfg(msg):
@@ -17,6 +18,7 @@ def cfg(msg):
         msg.iface(f"<{mods}>")
         return
     name = msg.args[0]
+    path = Paths.j("config", name)
     if name != "main":
         mod = Mods.get(name)
         if not mod:
@@ -28,6 +30,8 @@ def cfg(msg):
             return
     else:
         config = Main
+    if Paths.e(Workdir.path(path)):
+        Methods.update(config, Disk.read(path))
     if not msg.sets:
         msg.reply(
             Dicts.fmt(
@@ -37,8 +41,11 @@ def cfg(msg):
             )
         )
         return
-    dct = {}
+    if Paths.e(path):
+        dct = Disk.read(path)
+    else:
+        dct = {}
     Dicts.edit(dct, msg.sets)
     Methods.update(config, dct)
-    Disk.write(vars(config), name, "config")
+    Disk.write(Dicts.skip(vars(config)), path)
     msg.ok()

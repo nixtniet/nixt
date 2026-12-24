@@ -8,13 +8,15 @@ import threading
 import time
 
 
-from nixt.defines import Time
+from nixt.defines import Time, Task
 
 
 def thr(msg):
     "list of running tasks."
     result = []
-    for thread in sorted(threading.enumerate()[1:], key=lambda x: x.name):
+    for thread in sorted(threading.enumerate(), key=lambda x: x.name):
+        if not isinstance(thread, Task):
+            continue
         if str(thread).startswith("<_"):
             continue
         if getattr(thread, "sleep", None):

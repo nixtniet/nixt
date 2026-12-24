@@ -7,7 +7,7 @@
 import random
 
 
-from nixt.defines import Dump, Fleet, Log, Repeater
+from nixt.defines import Fleet, Log, Repeater, State
 
 
 logger = Log(__name__)
@@ -21,7 +21,7 @@ def init():
     logger.info("%s wise", len(TXTLIST))
 
 
-class State(Dump):
+class States(State):
 
     "stateful rss"
 
@@ -30,7 +30,7 @@ class State(Dump):
         self.seen = []
 
 
-state = State()
+state = States()
 
 
 def get_msg():
