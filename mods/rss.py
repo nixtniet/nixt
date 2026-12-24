@@ -400,7 +400,7 @@ class Fetching:
             if modi:
                 setattr(cls.modified, req.get_full_url(), modi)
             result = str(response.read(), "utf-8", errors='ignore')
-            logger.debug("%s %s %s", req.get_full_url(), response.code, response.reason)
+            logger.debug("fetch %s %s %s", req.get_full_url(), response.code, response.reason)
             return result
 
     @classmethod
