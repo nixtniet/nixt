@@ -271,7 +271,6 @@ class IRC(Buffered):
         txt = str(text).replace("\n", "")
         txt = txt.replace("  ", " ")
         self.docommand("PRIVMSG", channel, txt)
-        del txt
 
     def msg(self, txt):
         "parse text into an msg."

@@ -9,7 +9,9 @@ import html
 import logging.handlers
 import os
 import pathlib
+import random
 import re
+import time
 import urllib.parse
 
 
@@ -35,16 +37,13 @@ logger = Log(__name__)
 
 def init():
     "initialize rss module."
-    path = Workdir.cfgdir("rss")
-    if Paths.e(path):
-        Methods.update(Config, Disk.read(path))
-    Run.start()
     nrs = Locater.count("rss")
     txt = f"{nrs} feeds"
     if nrs == 1:
         txt = txt[:-1]
     logger.info(txt)
     Watcher.add("config/rss", Config)
+    Run.start()
 
 
 def shutdown():
@@ -57,7 +56,7 @@ class Config(Cfg):
     "configuration"
 
     nrcpu = 1
-    sleep = 60
+    sleep = 300
     save = False
 
 
@@ -121,14 +120,6 @@ class Run:
     running = Event()
     runs = 0
 
-    nameskip = (
-        'blog',
-        'feeds',
-        'planet',
-        'rss',
-        'www'
-    )
-
     @classmethod
     def callback(cls, path):
         "monitor log file."
@@ -143,24 +134,24 @@ class Run:
                 feed = Feed()
                 Methods.update(feed, JSONL.loads(line.strip()))
                 txt = cls.display(vars(feed))
-                if not Run.got(txt, feed):
+                if not Util.has(txt, feed):
                     Fleet.announce(txt)
             cls.index.index = cls.file.tell()
 
     @classmethod
     def clear(cls):
         "retry all failed feeds."
+        skipped = [(fnm, fed) for fnm, fed in Locater.find("rss") if fed.get("skip", False)]
+        if not skipped:
+            return
         counter = 0
-        for fnm, fed in Locater.find("rss"):
-            if fed.get("skip", False):
-                fed["error"] = ""
-                fed["skip"] = False
-                Disk.write(fed, fnm)
-                counter += 1
-                if counter >= 10:
-                    break
-        if counter:
-            logger.debug("clear %s", counter)
+        for _x in range(10):
+            fnm, fed = random.choice(skipped)
+            logger.debug("clear %s", fed.get("rss"))
+            fed["error"] = ""
+            fed["skip"] = False
+            Disk.write(fed, fnm)
+            counter += 1
         return counter
 
     @classmethod
@@ -187,80 +178,56 @@ class Run:
         return result[:-2].rstrip()
 
     @classmethod
-    def enable(cls, path):
-        "enabke module logger."
-        formatter = Format(Logging.formats, Logging.datefmt)
-        filehandler = logging.handlers.TimedRotatingFileHandler(path, 'midnight')
-        filehandler.setFormatter(formatter)
-        if logger.handlers:
-            for handler in logger.handlers:
-                logger.removeHandler(handler)
-        logger.addHandler(filehandler)
-        logger.propagate = False
-        logger.setLevel("DEBUG")
-
-    @classmethod
-    def feedname(cls, uri):
-        "determine the feed name." 
-        netloc = str(uri.netloc)
-        for name in cls.nameskip:
-            if netloc.startswith(name):
-                return netloc.split(".", maxsplit=2)[1]
-        return netloc.split(".", maxsplit=1)[0]
-
-    @classmethod
-    def got(cls, text, feed):
-        "verify whether text has already been seen."
-        md5 = MD5.source(text)[:7]
-        if md5 in feed.get("_seen", []):
-            return True
-        if not feed.get("_seen", False):
-            feed["_seen"] = []
-        feed.get("_seen").insert(0, md5)
-        return False
-
-    @classmethod
-    def log(cls, text):
-        "log to file."
-        logger.debug(text)
-        return text
+    def garbage(cls):
+        "see if there is garbage left."
+        result = ""
+        for obj in gc.garbage:
+            result += str(obj) + ","
+        logger.debug("throw %s", result or "none")
+        return result
 
     @classmethod
     def run(cls, silent=False):
         "do a fetch run of all feeds."
-        if not Workers.notbusy():
+        if Workers.busy():
             logger.debug("next!")
             return 0
-        gc.collect(0)
+        noreach = gc.collect(0)
+        logger.debug("reach %s", noreach)
         cls.runs += 1
         nrs = 0
+        logger.debug("start %s", time.ctime())
         with cls.lock:
             for fnm, fed in Locater.find("rss"):
                 if fed.get("skip", False):
                     continue
-                Workers.put(Fetcher, fnm, fed, silent)
+                Workers.put(fnm, fed, silent)
                 nrs += 1
         return nrs
 
     @classmethod
     def start(cls, once=False):
         "initialise module."
+        path = Workdir.cfgdir("rss")
+        if Paths.e(path):
+            Methods.update(Config, Disk.read(path))
         if Config.save:
             cls.path = Paths.j(Workdir.logdir("rss"), 'rss.log')
             Disk.cdir(cls.path)
             pathlib.Path(cls.path).touch()
             with open(cls.path, "a+", encoding="utf-8") as file:
                 cls.file = file
-            cls.enable(cls.path)
+            Util.enable(cls.path)
             Watcher.add(cls.path, cls.callback)
             Watcher.start(name="Watcher")
+        Workers.init(Main.nrcpu, Fetcher)
         cls.index.load()
         Fetching.modified.load()
         if not once:
-            Repeater.add(60, Fetching.modified.dump)
-            Repeater.add(60, Workers.clean)
-            Repeater.add(60, cls.run)
-            Repeater.add(3600, cls.clear)
+            Repeater.add(Config.sleep+30, Fetching.modified.dump)
+            Repeater.add(Config.sleep, cls.run)
+            Repeater.add(120, cls.clear)
+            Repeater.add(Config.sleep+40, cls.garbage)
             Repeater.start()
             cls.running.set()
 
@@ -281,32 +248,6 @@ class Fetcher(Worker):
 
     "teh fetcher"
 
-    skiptype = (
-        'TimeoutError',
-        'RemoteDisconnected'
-    )
-
-    skiptxt = (
-        'not known',
-        'not valid',
-        'Connection refused',
-        'No address associated',
-        'has expired',
-        'self-signed',
-        'internal error',
-        'violation of protocol'
-    )
-
-    def doskip(self, err):
-        "check whether to skip feed."
-        if int(err.code or 0) >= 400:
-            return True
-        for typ in self.skiptype:
-            if typ in err.type:
-                return True
-        reason = str(err.reason)
-        return any(txt in reason for txt in self.skiptxt)
-
     def fetch(self, fnm, feed):
         "fetch a feed."
         if not feed.get("rss") or not feed.get("rss", "").startswith("http"):
@@ -323,13 +264,16 @@ class Fetcher(Worker):
         ) as ex:
             error = Error()
             Methods.update(error, Methods.skip(ex))
+            if error.code == 304:
+                logger.debug("skips %s %s", feed["rss"], error.code)
+                return
             feed["status"] = error.code or error.errno or error.status
             feed["error"] = str(error.msg or error.reason or "")
-            if self.doskip(error):
+            if Util.doskip(error):
                 feed["skip"] = True
                 Disk.write(feed, fnm)
             logger.debug(
-                "%s %s %s %s",
+                "error %s %s %s %s",
                 feed.get("rss"),
                 feed.get("status"),
                 feed.get("error"),
@@ -356,15 +300,15 @@ class Fetcher(Worker):
             dct.update(feed)
             counter += 1
             if Config.save:
-                Run.log(JSON.dumps(dct))
+                Util.log(JSON.dumps(dct))
             if silent:
                 continue
             txt = Run.display(dct)
-            if not Run.got(txt, feed):
+            if not Util.has(txt, feed):
                 Fleet.announce(txt)
                 gotcha += 1
-            del txt
         if gotcha:
+            logger.debug("fleet %s %s", feed.get("rss"), gotcha)
             feed["_seen"] = feed["_seen"][:counter]
             Disk.write(feed, fnm)
         return counter
@@ -400,7 +344,7 @@ class Fetching:
             if modi:
                 setattr(cls.modified, req.get_full_url(), modi)
             result = str(response.read(), "utf-8", errors='ignore')
-            logger.debug("fetch %s %s %s", req.get_full_url(), response.code, response.reason)
+            logger.debug("fetch %s %s %s %s", req.get_full_url(), response.code, response.reason, len(result))
             return result
 
     @classmethod
@@ -424,6 +368,94 @@ class Fetching:
     def useragent(cls, text):
         "produce useragent string."
         return "Mozilla/5.0 (X11; Linux x86_64) " + text
+
+
+class Util:
+
+    "rss utilities"
+
+    nameskip = (
+        'blog',
+        'feeds',
+        'planet',
+        'rss',
+        'www'
+    )
+
+    retry = (408, 429, 502, 503, 504)
+
+    skiptype = (
+        'TimeoutError',
+        'RemoteDisconnected'
+    )
+
+    skiptxt = (
+        'not known',
+        'not valid',
+        'Connection refused',
+        'No address associated',
+        'has expired',
+        'self-signed',
+        'internal error',
+        'violation of protocol'
+    )
+
+    @classmethod
+    def doretry(cls, err):
+        "check for retry."
+        return err in cls.retry
+
+    @classmethod
+    def doskip(cls, err):
+        "check whether to skip feed."
+        if cls.doretry(err):
+            return False
+        if int(err.code or 0) >= 400:
+            return True
+        for typ in cls.skiptype:
+            if typ in err.type:
+                return True
+        reason = str(err.reason)
+        return any(txt in reason for txt in cls.skiptxt)
+
+    @classmethod
+    def enable(cls, path):
+        "enabke module logger."
+        formatter = Format(Logging.formats, Logging.datefmt)
+        filehandler = logging.handlers.TimedRotatingFileHandler(path, 'midnight')
+        filehandler.setFormatter(formatter)
+        if logger.handlers:
+            for handler in logger.handlers:
+                logger.removeHandler(handler)
+        logger.addHandler(filehandler)
+        logger.propagate = False
+        logger.setLevel("DEBUG")
+
+    @classmethod
+    def feedname(cls, uri):
+        "determine the feed name." 
+        netloc = str(uri.netloc)
+        for name in cls.nameskip:
+            if netloc.startswith(name):
+                return netloc.split(".", maxsplit=2)[1]
+        return netloc.split(".", maxsplit=1)[0]
+
+    @classmethod
+    def has(cls, text, feed):
+        "verify whether text has already been seen."
+        md5 = MD5.source(text)[:7]
+        if md5 in feed.get("_seen", []):
+            return True
+        if not feed.get("_seen", False):
+            feed["_seen"] = []
+        feed.get("_seen").insert(0, md5)
+        return False
+
+    @classmethod
+    def log(cls, text):
+        "log to file."
+        logger.debug(text)
+        return text
 
 
 class OPML:
@@ -486,7 +518,7 @@ class OPML:
     @classmethod
     def parsefile(cls, fnm, insertid):
         "parse an opml file."
-        with open(fnm, "r", encoding="utf-8") as file:
+        with open(fnm, encoding="utf-8") as file:
             txt = file.read()
         nrs = 0
         has = [x.get("rss") for x in Locater.objects("rss")]
@@ -497,9 +529,8 @@ class OPML:
             has.append(url)
             nrs += 1
             feed["rss"] = feed["xmlUrl"]
-            del feed["xmlUrl"]
             uri = urllib.parse.urlparse(url)
-            feed["name"] = Run.feedname(uri)
+            feed["name"] = Util.feedname(uri)
             feed["insertid"] = insertid
             Disk.write(feed, Disk.ident(Rss))
         return nrs

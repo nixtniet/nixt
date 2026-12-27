@@ -17,8 +17,8 @@ sys.path.insert(0, os.getcwd())
 
 
 from nixt.defines import Boot, Client, Commands, Dicts, Main
-from nixt.defines import Message, Parser, Mods, Paths
-from nixt.defines import Threads, Time, Workdir, Workers
+from nixt.defines import Message, Mods, Parser, Paths, Threads
+from nixt.defines import Time, Workdir, Workers
 
 
 Workdir.wdr = ".test"
@@ -111,7 +111,7 @@ class Kernel(Boot):
                 evt = Message()
                 evt.kind = "command"
                 evt.text = f"{cmd} {ex}"
-                Workers.put(CLI, evt)
+                Workers.put(evt)
                 cls.messages.append(evt)
 
     @classmethod
@@ -180,7 +180,7 @@ pre = {
     ],
     "imp": [
         "",
-        "testing/opml/feeds.opml",
+        "testing/opml",
     ],
     "log": ["", "test"],
     "rss": ["", "http://hnrss.org/newest", "https://www.icc-cpi.int/rss/records/all"],
