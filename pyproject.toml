@@ -56,6 +56,7 @@ disable = [
     'import-outside-toplevel',
     'line-too-long',
     'relative-beyond-top-level',
+    'unused-argument',
     'wrong-import-position'
 ]
 
@@ -65,13 +66,13 @@ preview = true
 ignore = [
     'DTZ',
     'deprecated-import',
-    'blind-except',
+    'catch-exception-or-base-exception',
     'invalid-all-format',
     'mutable-class-default',
     'non-pep585-annotation',
     'non-pep604-annotation-union',
     'unsorted-imports',
-    'verbose-log-message'
+    'redundant-exception-in-logging-message'
 ]
 
 

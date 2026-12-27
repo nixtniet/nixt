@@ -22,7 +22,7 @@ def init():
     for key in oorzaken:
         if "Psych" not in key:
             continue
-        val = oorzaken.get(key, None)
+        val = oorzaken.get(key)
         if val and int(val) > 10000:
             msg = Message()
             msg.text = ""
@@ -283,7 +283,7 @@ oor = """"Totaal onderliggende doodsoorzaken (aantal)";
          "17 Uitwendige doodsoorzaken/17.5 Overige uitwendige doodsoorzaken (aantal)";
          "18 COVID-19 (Coronavirus ziekte 19)/18 Totaal COVID-19 (Coronavirus 19) (aantal)";
          "18 COVID-19 (Coronavirus ziekte 19)/18.1 Vastgestelde COVID-19 (aantal)";
-         "18 COVID-19 (Coronavirus ziekte 19)/18.2 Vermoedelijke COVID-19 (aantal)""".split(";") # noqa: SIM905
+         "18 COVID-19 (Coronavirus ziekte 19)/18.2 Vermoedelijke COVID-19 (aantal)""".split(";") # ruff: ignore[split-static-string]
 
 
 aantal = """
@@ -382,7 +382,7 @@ aantal = """
           20173;
           17495;
           2678
-         """.split(";") # noqa: SIM905
+         """.split(";") # ruff: ignore[split-static-string]
 
 
 oorzaak: Dict[str, int] = {}

@@ -66,9 +66,9 @@ def mbx(msg):
         msg.iface("<path>")
         return
     msg.reply(f"reading from {fnm}")
-    if i(fnm):
+    if Paths.i(fnm):
         thing = Maildir(fnm, create=False)
-    elif f(fnm):
+    elif Paths.f(fnm):
         thing = mbox(fnm, create=False)
     else:
         return
