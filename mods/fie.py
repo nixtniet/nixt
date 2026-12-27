@@ -4,13 +4,13 @@
 "show fields on an object"
 
 
-from nixt.persist import Locater, Workdir
+from nixt.persist import Locater
 
 
 def fie(msg):
     "show fields of a type."
     if not msg.rest:
-        res = sorted({x.split('.')[-1].lower() for x in Workdir.kinds()})
+        res = sorted({x.split('.')[-1].lower() for x in Locater.kinds()})
         if res:
             msg.reply(",".join(res))
         else:

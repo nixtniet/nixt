@@ -7,14 +7,14 @@
 import time
 
 
-from nixt.defines import Dicts, Locater, Parser, Time, Workdir
+from nixt.defines import Dicts, Locater, Parser, Time
 
 
 def fnd(msg):
     "find objects."
     Parser.parse(msg)
     if not msg.rest:
-        res = sorted([x.split('.')[-1].lower() for x in Workdir.kinds()])
+        res = sorted([x.split('.')[-1].lower() for x in Locater.kinds()])
         if res:
             msg.reply(",".join(res))
         else:

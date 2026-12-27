@@ -287,7 +287,7 @@ class Fetcher(Worker):
                          feed.get("display_list", "title,link")
                         ) or []
 
-    def run(self, *args, **kwargs): # pylint: disable=unused-argument
+    def run(self, *args, **kwargs):
         "poll all feeds."
         fnm, feed, silent = args
         counter = 0

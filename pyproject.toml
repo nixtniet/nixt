@@ -54,6 +54,7 @@ disable = [
     'R',
     'broad-exception-caught',
     'import-outside-toplevel',
+    'invalid-name',
     'line-too-long',
     'relative-beyond-top-level',
     'unused-argument',

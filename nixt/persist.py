@@ -118,6 +118,17 @@ class Disk:
         return os.stat(path).st_size
 
     @classmethod
+    def skel(cls):
+        "create directories."
+        assert Workdir.wdr
+        if not Paths.e(Workdir.wdr):
+            Disk.cdir(Workdir.wdr)
+        path = Paths.a(Workdir.wdr)
+        for wpth in ["config", "logs", "mods", "store"]:
+            pth = Path(Paths.j(path, wpth))
+            pth.mkdir(parents=True, exist_ok=True)
+
+    @classmethod
     def update(cls, path):
         "update cache with file."
         Cache.sync(path, Disk.read(path, True))
@@ -158,7 +169,7 @@ class Locater:
         "locate objects by matching atributes."
         if selector is None:
             selector = {}
-        path = Workdir.path(Workdir.long(kind))
+        path = Workdir.path(cls.long(kind))
         for pth in cls.fns(path):
             if Task.block.is_set():
                 break
@@ -209,6 +220,15 @@ class Locater:
         return float(timd)
 
     @classmethod
+    def kinds(cls):
+        "show kind on objects on disk."
+        assert Workdir.wdr
+        path = Paths.j(Workdir.wdr, "store")
+        if not Paths.e(path):
+            Disk.skel()
+        return os.listdir(path)
+
+    @classmethod
     def last(cls, kind, selector=None):
         "last saved version."
         result = sorted(
@@ -218,6 +238,19 @@ class Locater:
         if result:
             return result[-1]
         return (None, None)
+
+    @classmethod
+    def long(cls, name):
+        "expand to fqn."
+        if "." in name:
+            return name
+        split = name.rsplit(".", maxsplit=1)[-1].lower()
+        res = name
+        for names in cls.kinds():
+            if split == names.split(".")[-1].lower():
+                res = names
+                break
+        return res
 
     @classmethod
     def objects(cls, kind, selector=None, removed=False, matching=False):
@@ -337,7 +370,7 @@ class Workdir:
     def configure(cls, wdr=None):
         "configure storage path."
         cls.wdr = wdr or Main.wdr or cls.wdr or cls.home(Main.name)
-        cls.skel()
+        Disk.skel()
 
     @classmethod
     def home(cls, name):
@@ -345,32 +378,10 @@ class Workdir:
         return Paths.x(f"~/.{name}")
 
     @classmethod
-    def kinds(cls):
-        "show kind on objects in cache."
-        assert cls.wdr
-        path = Paths.j(cls.wdr, "store")
-        if not Paths.e(path):
-            cls.skel()
-        return os.listdir(path)
-
-    @classmethod
     def logdir(cls, path=""):
         "return directory to logs."
         assert cls.wdr
         return Paths.j(cls.wdr, "logs", path)
-
-    @classmethod
-    def long(cls, name):
-        "expand to fqn."
-        if "." in name:
-            return name
-        split = name.rsplit(".", maxsplit=1)[-1].lower()
-        res = name
-        for names in cls.kinds():
-            if split == names.split(".")[-1].lower():
-                res = names
-                break
-        return res
 
     @classmethod
     def moddir(cls):
@@ -399,17 +410,6 @@ class Workdir:
         path2.parent.mkdir(parents=True, exist_ok=True)
         with open(filename, "w", encoding="utf-8") as fds:
             fds.write(str(os.getpid()))
-
-    @classmethod
-    def skel(cls):
-        "create directories."
-        assert cls.wdr
-        if not Paths.e(cls.wdr):
-            Disk.cdir(cls.wdr)
-        path = Paths.a(cls.wdr)
-        for wpth in ["config", "logs", "mods", "store"]:
-            pth = Path(Paths.j(path, wpth))
-            pth.mkdir(parents=True, exist_ok=True)
 
 
 def __dir__():
