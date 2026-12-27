@@ -1,0 +1,17 @@
+# This file is placed in the Public Domain.
+
+
+"precursor"
+
+
+>>> import os, shutil, sys
+>>> sys.path.insert(0, os.getcwd())
+>>> from nixt.defines import Boot, Client, Commands, Main, Mods, Paths, Workdir
+>>> Workdir.wdr  = ".test"
+>>> if Paths.e(".test"): shutil.rmtree(".test")
+>>> Boot.configure()
+>>> Mods.dir("mods", "mods")
+>>> Mods.dir("extra", "extra")
+>>> Commands.scanner()
+>>> Commands.cmd("rss http://hnrss.org/newest")
+['ok']

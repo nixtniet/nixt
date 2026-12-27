@@ -1,0 +1,18 @@
+# This file is placed in the Public Domain.
+# doctest: +ELLIPSIS
+
+
+"plugins"
+
+
+>>> from nixt.defines import Commands
+>>> cmd = Commands.cmd
+
+
+>>> cmd("fnd")
+['rss']
+
+
+>>> res = cmd("fnd rss")
+>>> res[0]
+'...'

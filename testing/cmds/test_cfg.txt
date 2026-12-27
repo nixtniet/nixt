@@ -1,0 +1,21 @@
+# This file is placed in the Public Domain.
+# doctest: +ELLIPSIS
+
+
+"configuration"
+
+
+>>> from nixt.command import Commands
+>>> cmd = Commands.cmd
+
+
+>>> cmd("cfg")
+['cfg <main,irc,rss>']
+
+
+>>> cmd("cfg main")
+['all=False level="warning" name="nixt" readline=False wait=False']
+
+
+>>> cmd("cfg rss")
+['nrcpu=1 save=False sleep=...']
