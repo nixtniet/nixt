@@ -4,9 +4,6 @@
 "one config to rule them all"
 
 
-__status__ = "ok"
-
-
 from .objects import Methods
 
 

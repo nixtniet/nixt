@@ -4,9 +4,6 @@
 "runtime"
 
 
-__status__ = "debug"
-
-
 import inspect
 import os
 import sys

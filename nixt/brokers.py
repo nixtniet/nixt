@@ -4,9 +4,6 @@
 "an object for a string"
 
 
-__status__ = "ok"
-
-
 class Broker:
 
     "map repr(obj) to obj"

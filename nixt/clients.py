@@ -4,9 +4,6 @@
 "clientele"
 
 
-__status__ = "ok"
-
-
 from .brokers import Broker
 from .display import Display, Output
 from .handler import Engine
