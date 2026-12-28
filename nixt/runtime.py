@@ -54,6 +54,7 @@ class Arguments:
         Methods.update(Main, vars(args))
         Main.otxt = " ".join(arguments)
         if Main.debug:
+            Main.level = "debug"
             tracemalloc.start()
 
     @classmethod

@@ -9,7 +9,7 @@ import os
 import sys
 
 
-NAME = "nixt"
+NAME = os.getcwd().split(os.sep)[-1]
 
 
 SKIP = ["---", "Your", "All", "Success"]
@@ -23,16 +23,18 @@ def doskip(line):
 
 
 def popen(txt):
-    for line in os.popen(txt).readlines():
-        line = line.strip()
-        if not line or doskip(line):
-            continue
-        print(line.rstrip())
-        sys.stdout.flush()
+    with os.popen(txt) as proc:
+        for line in proc.readlines():
+            lin = line.strip()
+            if doskip(line):
+                continue
+            print(lin)
+            sys.stdout.flush()
 
 
-popen(f"ruff check {NAME} bin/tinder mods extra testing")
-popen(f"pylint {NAME} bin/tinder mods extra testing")
-popen(f"mypy -p {NAME} -p mods -p extra -p testing")
-popen("ty check nixt")
+popen(f"pylint {NAME} bin/tinder")
+popen(f"ruff check {NAME} bin/tinder")
+popen(f"ty check --no-progress {NAME} bin/tinder")
+popen(f"mypy -p {NAME}")
+popen(f"bin/{NAME}")
 popen("bin/tinder")
