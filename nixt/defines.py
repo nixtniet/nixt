@@ -4,6 +4,9 @@
 "interface"
 
 
+__status__ = "ok"
+
+
 from .booting import Boot
 from .brokers import Broker, Fleet
 from .clients import Buffered, Client

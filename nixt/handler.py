@@ -94,5 +94,6 @@ class Engine(Handler):
 
 def __dir__():
     return (
-        'Handler',
+        'Engine',
+        'Handler'
     )

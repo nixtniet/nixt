@@ -4,6 +4,9 @@
 "in the beginning"
 
 
+__status__ = "ok"
+
+
 import threading
 import time
 import _thread

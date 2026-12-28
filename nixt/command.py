@@ -4,6 +4,9 @@
 "program your own commands"
 
 
+__status__ = "ok"
+
+
 import inspect
 
 

@@ -179,7 +179,7 @@ class Dicts:
     def uppers(cls, dct):
         "return key in value."
         result = ""
-        for key, value in dct.items():
+        for key, value in sorted(dct.items()):
             if key.startswith("_"):
                 continue
             if isinstance(value, bool) and value:
