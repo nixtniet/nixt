@@ -14,7 +14,7 @@ CORE = {
     "display": "8f9574f17f3d6e264945202edd0ab48f",
     "encoder": "51af17efa43d131b6726426c32c7e124",
     "excepts": "e379af21aaf18afe006fa663dd2e9389",
-    "handler": "e9072f6378f850c5b121fefea249ad4b",
+    "handler": "581c5f2010a8ca3d30400a9c94fc02dc",
     "loggers": "133fcf2950e74c3050d39447f84bb5ad",
     "message": "9b6bb956dc3180e4a6a126644fcfdf38",
     "objects": "72bc3548897580278c1be5cde741ce35",
@@ -27,7 +27,7 @@ CORE = {
     "threads": "a5767c866a43bc47e8e69bfbee63dbda",
     "timings": "cbcaacae66e6bac0e68829e00e7fc042",
     "utility": "d526093b13db5661dc93f76171edaa30",
-    "workers": "bdf90f00e5ca40d42ae7e7c908f6a3f5"
+    "workers": "dc20cb2e09068d95d67599523c9df34f"
 }
 
 
