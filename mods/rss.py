@@ -6,6 +6,7 @@
 
 import gc
 import html
+import http
 import logging.handlers
 import os
 import pathlib
@@ -56,7 +57,7 @@ class Config(Cfg):
     "configuration"
 
     nrcpu = 1
-    sleep = 300
+    sleep = 60
     save = False
 
 
@@ -331,22 +332,28 @@ class Fetching:
         return line
 
     @classmethod
-    def geturl(cls, url):
+    def geturl(cls, uri):
         "fetch an url."
-        url = urlunparse(urlparse(url))
-        req = Request(str(url))
-        req.add_header("User-Agent", cls.useragent(f"{Main.name.upper()} {MD5.coremd5}"))
+        url = parse(url)
+        rurl = url.netloc + "/" + url.path
+        headers = {}
+        headers["User-Agent"] = cls.useragent(f"{Main.name.upper()} {MD5.coremd5}")
         since = getattr(cls.modified, url, "")
         if since:
-            req.add_header('If-Modified-Since', since)
-        with urlopen(req, timeout=3.0) as response:  # nosec
+            headers["If-Modified-Since"] = since
+        if url.scheme == "http":
+            conn = http.client.HTTPConnection(rurl)
+        else:
+            conn = http.client.HTTPSConnection(rurl)
+        with conn:
+            conn.request("GET", "", headers=headers)
+            response = conn.getresponse()
             modi = response.headers.get('Last-Modified', "")
             if modi:
-                setattr(cls.modified, req.get_full_url(), modi)
-            result = str(response.read(), "utf-8", errors='ignore')
-            logger.debug("fetch %s %s %s %s", req.get_full_url(), response.code, response.reason, len(result))
-            return result
-
+                setattr(cls.modified, response.url, modi)
+            logger.debug("fetch %s %s %s", response.url, response.code, response.reason)
+            return str(response.read(), "utf-8", errors='ignore')
+    
     @classmethod
     def striphtml(cls, text):
         "strip html."

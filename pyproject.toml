@@ -37,7 +37,8 @@ packages = [
     'nixt',
     'nixt.minimal',
     'nixt.modules',
-    'nixt.monitor'
+    'nixt.namings',
+    'nixt.numbers'
 ]
 
 
