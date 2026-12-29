@@ -7,8 +7,12 @@
 import _thread
 
 
+from .loggers import Log
 from .threads import Threads
-from .utility import Event, Queue
+from .utility import Event, Queue, Utils
+
+
+logger = Log(__name__)
 
 
 class Handler:
@@ -22,6 +26,10 @@ class Handler:
 
     def after(self, msg):
         "called after callback."
+
+    def empty(self):
+        "see if handler's queue is empty."
+        return self.queue.qsize() == 0
 
     def handle(self, msg):
         "override this."
@@ -50,6 +58,7 @@ class Handler:
 
     def start(self, **kwargs):
         "start callback loop."
+        logger.debug("start %s", Utils.clsname(self))
         self.done.clear()
         self.running.set()
         Threads.start(self.loop, **kwargs)
@@ -58,6 +67,7 @@ class Handler:
         "stop xallback loop."
         if not self.running.is_set():
             return
+        logger.debug("stop %s", Utils.clsname(self))
         self.running.clear()
         self.queue.put(None)
         self.done.wait()

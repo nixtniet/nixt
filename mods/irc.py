@@ -222,6 +222,7 @@ class IRC(Buffered):
             for text in wrapper.wrap(txt):
                 self.dosay(msg.channel, text)
         msg.ready()
+        del msg
 
     def docommand(self, cmd, *args):
         "basic commands."

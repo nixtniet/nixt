@@ -42,39 +42,58 @@ class Workers:
 
     "multiple runners"
 
-    runners = []
+    workers = []
     lock = RLock()
     max = os.cpu_count()
     nrcpu = 1
     nrlast = 0
 
     @classmethod
-    def add(cls, runner):
-        "add a runner."
-        cls.runners.append(runner)
+    def add(cls, worker):
+        "add a worker."
+        cls.workers.append(worker)
 
     @classmethod
     def busy(cls):
         "see if pool is busy."
-        return any(runner.queue.qsize() for runner in cls.runners)
+        for worker in cls.workers:
+            if worker.queue.qsize():
+                return True
+        return False
 
     @classmethod
+    def clean(cls):
+        "stop waiting workers."
+        if cls.busy():
+            return
+        has = []
+        for worker in cls.workers:
+            if worker.empty():
+                worker.stop()
+                has.append(worker)
+        for worker in has:
+            cls.workers.remove(worker)
+ 
+    @classmethod
     def init(cls, nrs, clz):
-        "initialze a number of runners."
-        cls.nrcpu = nrs
+        "initialze a number of workers."
         for nr in range(nrs):
-            runner = clz()
-            runner.start(name=f"{Methods.clsname(runner)}{nr}")
-            cls.add(runner)
+            worker = clz()
+            nrz = len(cls.workers)
+            worker.start(name=f"{Methods.clsname(worker)}{nrz}")
+            cls.add(worker)
 
     @classmethod
     def put(cls, *args):
-        "push job to a runner."
+        "push job to a worker."
         with cls.lock:
-            if cls.nrlast-1 >= len(cls.runners)-1:
+            clz, *arg = args
+            if len(cls.workers) < cls.max:
+                cls.init(1, clz)
+            if cls.nrlast-1 >= len(cls.workers)-1:
                 cls.nrlast = 0
-            clt = cls.runners[cls.nrlast-1]
-            clt.put(*args)
+            clt = cls.workers[cls.nrlast-1]
+            clt.put(*arg)
             cls.nrlast += 1
 
 

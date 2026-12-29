@@ -201,7 +201,7 @@ class Run:
             for fnm, fed in Locater.find("rss"):
                 if fed.get("skip", False):
                     continue
-                Workers.put(fnm, fed, silent)
+                Workers.put(Fetcher, fnm, fed, silent)
                 nrs += 1
         return nrs
 
@@ -220,10 +220,10 @@ class Run:
             Util.enable(cls.path)
             Watcher.add(cls.path, cls.callback)
             Watcher.start(name="Watcher")
-        Workers.init(Main.nrcpu, Fetcher)
         cls.index.load()
         Fetching.modified.load()
         if not once:
+            Repeater.add(60, Workers.clean)
             Repeater.add(Config.sleep+30, Fetching.modified.dump)
             Repeater.add(Config.sleep, cls.run)
             Repeater.add(120, cls.clear)
