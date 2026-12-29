@@ -44,7 +44,7 @@ class Workers:
 
     workers = []
     lock = RLock()
-    max = os.cpu_count()
+    max = os.cpu_count() or 1
     nrcpu = 1
     nrlast = 0
 
@@ -73,11 +73,11 @@ class Workers:
                 has.append(worker)
         for worker in has:
             cls.workers.remove(worker)
- 
+
     @classmethod
     def init(cls, nrs, clz):
         "initialze a number of workers."
-        for nr in range(nrs):
+        for _nr in range(nrs):
             worker = clz()
             nrz = len(cls.workers)
             worker.start(name=f"{Methods.clsname(worker)}{nrz}")

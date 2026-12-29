@@ -27,7 +27,7 @@ CORE = {
     "threads": "a5767c866a43bc47e8e69bfbee63dbda",
     "timings": "cbcaacae66e6bac0e68829e00e7fc042",
     "utility": "d526093b13db5661dc93f76171edaa30",
-    "workers": "dc20cb2e09068d95d67599523c9df34f"
+    "workers": "e1953aa41c7c4c3d650d0ab2d1ad0fe7"
 }
 
 

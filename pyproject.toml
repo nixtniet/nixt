@@ -72,6 +72,7 @@ ignore = [
     'mutable-class-default',
     'non-pep585-annotation',
     'non-pep604-annotation-union',
+    'reimplemented-builtin',
     'unsorted-imports',
     'redundant-exception-in-logging-message'
 ]
