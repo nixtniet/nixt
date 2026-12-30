@@ -33,7 +33,9 @@ class Display:
                 if self.block.is_set():
                     return
                 self.dosay(msg.channel, txt)
+                del txt
         msg.ready()
+        del msg
 
     def dosay(self, channel, text):
         "say called by display."

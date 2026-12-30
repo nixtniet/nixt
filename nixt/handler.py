@@ -7,12 +7,9 @@
 import _thread
 
 
-from .loggers import Log
+from .loggers import logger
 from .threads import Threads
 from .utility import Event, Queue, Utils
-
-
-logger = Log(__name__)
 
 
 class Handler:

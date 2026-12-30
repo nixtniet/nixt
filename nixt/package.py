@@ -8,14 +8,11 @@ import os
 
 
 from .configs import Main
-from .loggers import Log
+from .loggers import logger
 from .objects import Methods
 from .persist import Workdir
 from .sources import MD5
 from .utility import Paths, Utils
-
-
-logger = Log(__name__)
 
 
 class Mods:

@@ -14,11 +14,9 @@ import tracemalloc
 from argparse import SUPPRESS, ArgumentParser, RawTextHelpFormatter
 
 
-from .defines import Boot, Client, Command, Commands, Disk, JSON, Log, Main, MD5
+from .defines import Boot, Client, Command, Commands, Disk, JSON, Main, MD5
 from .defines import Methods, Mods, Paths, Utils, Watcher, Workdir
-
-
-logger = Log(__name__)
+from .loggers import logger
 
 
 class Arguments:
@@ -334,11 +332,6 @@ def dispatch():
 def main():
     "run hook."
     Kernel.wrap(dispatch)
-    if Main.debug:
-        snapshot = tracemalloc.take_snapshot()
-        top_stats = snapshot.statistics('lineno')
-        for stat in top_stats[:10]:
-            logger.debug(stat)
 
 
 SYSTEMD = """[Unit]

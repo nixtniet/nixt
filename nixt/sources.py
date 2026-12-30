@@ -7,11 +7,8 @@
 import os
 
 
-from .loggers import Log
+from .loggers import logger
 from .utility import Paths, Utils
-
-
-logger = Log(__name__)
 
 
 class MD5:

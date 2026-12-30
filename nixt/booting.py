@@ -12,16 +12,13 @@ import _thread
 from .brokers import Broker
 from .clients import Client
 from .configs import Main
-from .loggers import Log, Logging
+from .loggers import Logging, logger
 from .objects import Methods
 from .package import Mods
 from .persist import Workdir
 from .sources import MD5
 from .threads import Threads
 from .utility import Event, Utils
-
-
-logger = Log(__name__)
 
 
 class Boot:

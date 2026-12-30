@@ -12,13 +12,10 @@ import types
 
 from .configs import Main
 from .encoder import JSON
-from .loggers import Log
+from .loggers import logger
 from .objects import Data, Dicts, Methods
 from .threads import Task, Threads
 from .utility import Event, Path, Paths, RLock, Utils, datetime
-
-
-logger = Log(__name__)
 
 
 class DecodeError(Exception):

@@ -7,6 +7,7 @@
 import os
 
 
+from .configs import Main
 from .handler import Handler
 from .objects import Methods
 from .utility import RLock
@@ -44,7 +45,7 @@ class Workers:
 
     workers = []
     lock = RLock()
-    max = os.cpu_count() or 1
+    max = Main.nrcpu or os.cpu_count() or 1
     nrcpu = 1
     nrlast = 0
 
@@ -87,13 +88,10 @@ class Workers:
     def put(cls, *args):
         "push job to a worker."
         with cls.lock:
-            clz, *arg = args
-            if len(cls.workers) < cls.max:
-                cls.init(1, clz)
             if cls.nrlast-1 >= len(cls.workers)-1:
                 cls.nrlast = 0
             clt = cls.workers[cls.nrlast-1]
-            clt.put(*arg)
+            clt.put(*args)
             cls.nrlast += 1
 
 

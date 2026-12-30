@@ -110,7 +110,7 @@ class Kernel(Boot):
                 evt = Message()
                 evt.kind = "command"
                 evt.text = f"{cmd} {ex}"
-                Workers.put(CLI, evt)
+                Workers.put(evt)
                 cls.messages.append(evt)
 
     @classmethod

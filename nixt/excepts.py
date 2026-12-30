@@ -8,10 +8,7 @@ import traceback
 import _thread
 
 
-from .loggers import Log
-
-
-logger = Log(__name__)
+from .loggers import logger
 
 
 class Errors:

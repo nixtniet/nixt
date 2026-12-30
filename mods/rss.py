@@ -12,6 +12,7 @@ import os
 import pathlib
 import random
 import re
+import socket
 import time
 import urllib.parse
 
@@ -31,9 +32,7 @@ from nixt.defines import Locater, Log, Logging, MD5, Main, Methods
 from nixt.defines import Paths, Repeater, State, Utils, Watcher
 from nixt.defines import Workdir, Worker, Workers
 from nixt.utility import Event
-
-
-logger = Log(__name__)
+from nixt.loggers import logger
 
 
 def init():
@@ -202,7 +201,7 @@ class Run:
             for fnm, fed in Locater.find("rss"):
                 if fed.get("skip", False):
                     continue
-                Workers.put(Fetcher, fnm, fed, silent)
+                Workers.put(fnm, fed, silent)
                 nrs += 1
         return nrs
 
@@ -223,8 +222,8 @@ class Run:
             Watcher.start(name="Watcher")
         cls.index.load()
         Fetching.modified.load()
+        Workers.init(Main.nrcpu, Fetcher)
         if not once:
-            Repeater.add(60, Workers.clean)
             Repeater.add(Config.sleep+30, Fetching.modified.dump)
             Repeater.add(Config.sleep, cls.run)
             Repeater.add(120, cls.clear)
@@ -256,6 +255,7 @@ class Fetcher(Worker):
         try:
             return Fetching.geturl(feed.get("rss"))
         except (
+            socket.gaierror,
             ConnectionResetError,
             RemoteDisconnected,
             TimeoutError,
@@ -332,26 +332,19 @@ class Fetching:
         return line
 
     @classmethod
-    def geturl(cls, uri):
+    def geturl(cls, url):
         "fetch an url."
-        url = parse(url)
-        rurl = url.netloc + "/" + url.path
-        headers = {}
-        headers["User-Agent"] = cls.useragent(f"{Main.name.upper()} {MD5.coremd5}")
+        url = urlunparse(urlparse(url))
+        req = Request(str(url))
+        req.add_header("User-Agent", cls.useragent(f"{Main.name.upper()} {MD5.coremd5}"))
         since = getattr(cls.modified, url, "")
         if since:
-            headers["If-Modified-Since"] = since
-        if url.scheme == "http":
-            conn = http.client.HTTPConnection(rurl)
-        else:
-            conn = http.client.HTTPSConnection(rurl)
-        with conn:
-            conn.request("GET", "", headers=headers)
-            response = conn.getresponse()
+            req.add_header('If-Modified-Since', since)
+        with urlopen(req, timeout=3.0) as response:  # nosec
             modi = response.headers.get('Last-Modified', "")
             if modi:
-                setattr(cls.modified, response.url, modi)
-            logger.debug("fetch %s %s %s", response.url, response.code, response.reason)
+                setattr(cls.modified, req.get_full_url(), modi)
+            logger.debug("fetch %s %s %s", req.get_full_url(), response.code, response.reason)
             return str(response.read(), "utf-8", errors='ignore')
     
     @classmethod
@@ -525,6 +518,8 @@ class OPML:
     @classmethod
     def parsefile(cls, fnm, insertid):
         "parse an opml file."
+        if not Paths.e(fnm):
+            return
         with open(fnm, encoding="utf-8") as file:
             txt = file.read()
         nrs = 0
