@@ -56,7 +56,7 @@ class Config(Cfg):
     "configuration"
 
     nrcpu = 1
-    sleep = 60
+    sleep = 300
     save = False
 
 
